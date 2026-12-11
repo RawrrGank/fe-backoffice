@@ -1,0 +1,12 @@
+services:
+  backoffice:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL:?VITE_API_URL wajib diisi di .env}
+    image: wondr-merchant-backoffice:latest
+    container_name: wondr-merchant-backoffice
+    # Hanya bisa diakses dari VPS sendiri; publik masuk lewat Nginx host (reverse proxy)
+    ports:
+      - "127.0.0.1:${APP_PORT:-8082}:80"
+    restart: unless-stopped
