@@ -7,7 +7,7 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name backoffice.merchnt.my.id;
+    server_name admin.merchnt.my.id;
 
     location / {
         proxy_pass http://127.0.0.1:8082;   # samakan dengan APP_PORT di .env
