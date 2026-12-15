@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Badge, Empty, Field, Loading, Modal, PageHeader, Pagination } from '../components/ui'
+import { Badge, Empty, Field, Loading, Modal, PageHeader, Pagination, TextArea } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { api, ApiError, errorMessage } from '../lib/api'
 import { dateOnly, rupiah, SIM_ACCOUNT_STATUS } from '../lib/format'
@@ -9,7 +9,7 @@ import { useAsync } from '../lib/useAsync'
 
 const TABS: (SimAccountStatus | '')[] = ['', 'ACTIVE', 'INACTIVE']
 
-const EMPTY_FORM = { name: '', username: '', password: '', phone: '', accountNumber: '', initialBalance: '' }
+const EMPTY_FORM = { name: '', nik: '', address: '', username: '', password: '', phone: '', accountNumber: '', initialBalance: '' }
 
 /** Rekening simulasi wondr (SIM-01/02) — hanya SUPER_ADMIN. */
 export default function SimAccountsPage() {
@@ -48,6 +48,8 @@ export default function SimAccountsPage() {
     try {
       const { data } = await api.post<SimAccount>('/backoffice/sim-accounts', {
         name: form.name.trim(),
+        nik: form.nik.trim(),
+        address: form.address.trim(),
         username: form.username.trim(),
         password: form.password,
         ...(form.phone.trim() && { phone: form.phone.trim() }),
@@ -65,6 +67,8 @@ export default function SimAccountsPage() {
         setFieldErrors({ username: err.message })
       } else if (err instanceof ApiError && err.code === 'ACCOUNT_NUMBER_ALREADY_USED') {
         setFieldErrors({ accountNumber: err.message })
+      } else if (err instanceof ApiError && err.code === 'NIK_ALREADY_USED') {
+        setFieldErrors({ nik: err.message })
       } else {
         notify(errorMessage(err), true)
       }
@@ -100,7 +104,7 @@ export default function SimAccountsPage() {
             setFilter({ q: search.trim(), page: '' })
           }}
         >
-          <input placeholder="Cari nama, username, atau nomor rekening" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input placeholder="Cari nama, username, nomor rekening, atau NIK" value={search} onChange={(e) => setSearch(e.target.value)} />
           <button className="btn btn-outline btn-sm" type="submit">
             Cari
           </button>
@@ -125,6 +129,7 @@ export default function SimAccountsPage() {
                 <tr>
                   <th>No. rekening</th>
                   <th>Nama nasabah</th>
+                  <th>NIK</th>
                   <th>Username</th>
                   <th>Dipakai merchant</th>
                   <th style={{ textAlign: 'right' }}>Saldo</th>
@@ -139,6 +144,7 @@ export default function SimAccountsPage() {
                       <Link to={`/sim-accounts/${a.id}`}>{a.accountNumber}</Link>
                     </td>
                     <td>{a.holderName}</td>
+                    <td className="mono">{a.nik ?? <span className="muted">Belum diisi</span>}</td>
                     <td className="mono">{a.username}</td>
                     <td>{a.merchantName ?? <span className="muted">Belum</span>}</td>
                     <td className="nowrap" style={{ textAlign: 'right' }}>
@@ -161,10 +167,37 @@ export default function SimAccountsPage() {
         <Modal title="Tambah akun & rekening nasabah" onClose={() => setCreating(false)}>
           <form className="stack" onSubmit={submit}>
             <p className="muted">
-              Nama nasabah menjadi nama pemegang rekening dan harus sama dengan nama pemilik rekening yang diisi merchant saat onboarding.
-              Nasabah wajib mengganti password awal saat pertama login di halaman nasabah wondr (simulator).
+              Isi data sesuai KTP nasabah. Saat calon merchant memakai rekening ini di onboarding, nama, NIK, dan alamat pemilik
+              terisi otomatis dari data ini. Nasabah wajib mengganti password awal saat pertama login di halaman nasabah wondr
+              (simulator).
             </p>
-            <Field label="Nama nasabah" value={form.name} onChange={set('name')} required maxLength={100} error={fieldErrors.name} />
+            <Field
+              label="Nama sesuai KTP"
+              value={form.name}
+              onChange={set('name')}
+              required
+              maxLength={100}
+              error={fieldErrors.name}
+            />
+            <Field
+              label="NIK"
+              value={form.nik}
+              onChange={(e) => setForm((f) => ({ ...f, nik: e.target.value.replace(/\D/g, '') }))}
+              required
+              inputMode="numeric"
+              pattern="[0-9]{16}"
+              maxLength={16}
+              placeholder="16 digit sesuai KTP"
+              error={fieldErrors.nik}
+            />
+            <TextArea
+              label="Alamat sesuai KTP"
+              value={form.address}
+              onChange={set('address')}
+              required
+              maxLength={500}
+              hint={fieldErrors.address}
+            />
             <Field
               label="Username"
               value={form.username}

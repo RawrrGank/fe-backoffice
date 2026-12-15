@@ -129,6 +129,8 @@ export interface SimAccountListItem {
   holderName: string
   username: string
   phone: string | null
+  /** NIK KTP termasking (BC-32); null = rekening lama tanpa data KTP */
+  nik: string | null
   balance: number
   status: SimAccountStatus
   merchantName: string | null
@@ -142,6 +144,10 @@ export interface SimAccount {
   holderName: string
   username: string
   phone: string | null
+  /** NIK KTP termasking (BC-32); null = rekening lama tanpa data KTP */
+  nik: string | null
+  /** Alamat sesuai KTP */
+  address: string | null
   balance: number
   status: SimAccountStatus
   mustChangePassword: boolean

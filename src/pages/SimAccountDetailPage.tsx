@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Badge, Empty, Field, KV, Loading, Modal, PageHeader, Pagination } from '../components/ui'
+import { Badge, Empty, Field, KV, Loading, Modal, PageHeader, Pagination, TextArea } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { api, errorMessage } from '../lib/api'
 import { dateTime, MERCHANT_STATUS, rupiah, SIM_ACCOUNT_STATUS, SIM_MUTATION_LABEL } from '../lib/format'
@@ -17,6 +17,8 @@ export default function SimAccountDetailPage() {
   const [dialog, setDialog] = useState<Dialog>(null)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [nik, setNik] = useState('')
+  const [address, setAddress] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -51,8 +53,11 @@ export default function SimAccountDetailPage() {
     run(async () => {
       if (!a) return
       const body: Record<string, string> = {}
-      // Nama hanya bisa diubah selama rekening belum dipakai merchant (BC-03).
+      // Nama & NIK hanya bisa diubah selama rekening belum dipakai merchant (BC-03).
       if (!a.merchant && name.trim() !== a.holderName) body.name = name.trim()
+      // NIK di respons termasking: kolom dikosongkan saat dialog dibuka, terisi = ganti NIK.
+      if (!a.merchant && nik) body.nik = nik
+      if (address.trim() && address.trim() !== (a.address ?? '')) body.address = address.trim()
       if (phone.trim() && phone.trim() !== (a.phone ?? '')) body.phone = phone.trim()
       if (!Object.keys(body).length) return
       const { data } = await api.patch<SimAccount>(`/backoffice/sim-accounts/${id}`, body)
@@ -88,6 +93,8 @@ export default function SimAccountDetailPage() {
               onClick={() => {
                 setName(a.holderName)
                 setPhone(a.phone ?? '')
+                setNik('')
+                setAddress(a.address ?? '')
                 setDialog('edit')
               }}
             >
@@ -112,6 +119,8 @@ export default function SimAccountDetailPage() {
           <div className="kvs">
             <KV label="Nomor rekening" value={<span className="mono">{a.accountNumber}</span>} />
             <KV label="Nama pemegang" value={a.holderName} />
+            <KV label="NIK" value={a.nik ? <span className="mono">{a.nik}</span> : <span className="muted">Belum diisi</span>} />
+            <KV label="Alamat KTP" value={a.address ?? <span className="muted">Belum diisi</span>} />
             <KV label="Saldo" value={rupiah(a.balance)} />
             <KV label="Dibuat" value={dateTime(a.createdAt)} />
           </div>
@@ -214,6 +223,24 @@ export default function SimAccountDetailPage() {
             error={a.merchant ? 'Tidak bisa diubah karena rekening sudah dipakai merchant' : undefined}
           />
           <Field
+            label={a.nik ? `NIK baru (saat ini ${a.nik})` : 'NIK'}
+            value={nik}
+            onChange={(e) => setNik(e.target.value.replace(/\D/g, ''))}
+            inputMode="numeric"
+            pattern="[0-9]{16}"
+            maxLength={16}
+            placeholder={a.nik ? 'Kosongkan bila tidak diubah' : '16 digit sesuai KTP'}
+            disabled={Boolean(a.merchant)}
+            error={
+              a.merchant
+                ? 'Tidak bisa diubah karena rekening sudah dipakai merchant'
+                : nik && nik.length !== 16
+                  ? 'NIK harus 16 digit'
+                  : undefined
+            }
+          />
+          <TextArea label="Alamat sesuai KTP" value={address} onChange={(e) => setAddress(e.target.value)} maxLength={500} />
+          <Field
             label="Nomor HP terdaftar"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -221,7 +248,7 @@ export default function SimAccountDetailPage() {
             pattern="08[0-9]{8,13}"
             placeholder="08xxxxxxxxxx"
           />
-          <button className="btn btn-block" disabled={busy || !name.trim()} onClick={saveEdit}>
+          <button className="btn btn-block" disabled={busy || !name.trim() || (nik !== '' && nik.length !== 16)} onClick={saveEdit}>
             {busy ? 'Menyimpan...' : 'Simpan'}
           </button>
         </Modal>
