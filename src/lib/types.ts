@@ -1,6 +1,6 @@
 // Bentuk data mengikuti kontrak be-wondr-merchant (docs/openapi/components/schemas.yaml).
 
-export type Role = 'OWNER' | 'CASHIER' | 'VERIFIER' | 'SUPER_ADMIN'
+export type Role = 'OWNER' | 'CASHIER' | 'VERIFIER' | 'SUPER_ADMIN' | 'NASABAH'
 export type ApplicationStatus = 'DRAFT' | 'SUBMITTED' | 'IN_REVIEW' | 'NEED_REVISION' | 'APPROVED' | 'REJECTED'
 export type MerchantStatus = 'ACTIVE' | 'SUSPENDED'
 export type DocumentType = 'KTP' | 'SELFIE_KTP' | 'NPWP' | 'NIB' | 'STORE_FRONT' | 'PRODUCT_PHOTO'
@@ -115,4 +115,80 @@ export interface Merchant extends MerchantListItem {
   accountHolderName: string
   city: string
   activatedAt: string | null
+}
+
+// ---------------- Rekening simulasi wondr & settlement (PRD 3.14, SUPER_ADMIN) ----------------
+
+export type SimAccountStatus = 'ACTIVE' | 'INACTIVE'
+export type SimMutationType = 'OPENING_BALANCE' | 'SETTLEMENT'
+export type SettlementStatus = 'SUCCESS' | 'FAILED'
+
+export interface SimAccountListItem {
+  id: string
+  accountNumber: string
+  holderName: string
+  username: string
+  phone: string | null
+  /** NIK KTP termasking (BC-32); null = rekening lama tanpa data KTP */
+  nik: string | null
+  balance: number
+  status: SimAccountStatus
+  merchantName: string | null
+  createdAt: string
+}
+
+export interface SimAccount {
+  id: string
+  userId: string
+  accountNumber: string
+  holderName: string
+  username: string
+  phone: string | null
+  /** NIK KTP termasking (BC-32); null = rekening lama tanpa data KTP */
+  nik: string | null
+  /** Alamat sesuai KTP */
+  address: string | null
+  balance: number
+  status: SimAccountStatus
+  mustChangePassword: boolean
+  merchant: { id: string; businessName: string; merchantCode: string | null; status: MerchantStatus } | null
+  lastLoginAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SimMutation {
+  id: string
+  type: SimMutationType
+  amount: number
+  balanceAfter: number
+  description: string | null
+  settlementId: string | null
+  merchantName: string | null
+  createdAt: string
+}
+
+export interface SettlementListItem {
+  id: string
+  merchantId: string
+  merchantName: string
+  status: SettlementStatus
+  periodStart: string
+  periodEnd: string
+  transactionCount: number
+  grossAmount: number
+  mdrAmount: number
+  netAmount: number
+  accountNumberMasked: string | null
+  accountHolderName: string | null
+  failureReason: string | null
+  createdAt: string
+}
+
+export interface SettlementRunResult {
+  merchantsChecked: number
+  succeeded: number
+  failed: number
+  skipped: number
+  settlementIds: string[]
 }

@@ -1,11 +1,14 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
-import Layout from './components/Layout'
+import Layout, { SuperAdminOnly } from './components/Layout'
 import { useApp } from './context/AppContext'
 import ApplicationDetailPage from './pages/ApplicationDetailPage'
 import ApplicationsPage from './pages/ApplicationsPage'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import MerchantsPage from './pages/MerchantsPage'
+import SettlementsPage from './pages/SettlementsPage'
+import SimAccountDetailPage from './pages/SimAccountDetailPage'
+import SimAccountsPage from './pages/SimAccountsPage'
 
 function NotFoundPage() {
   return (
@@ -27,6 +30,9 @@ export default function App() {
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/applications/:id" element={<ApplicationDetailPage />} />
           <Route path="/merchants" element={<MerchantsPage />} />
+          <Route path="/sim-accounts" element={<SuperAdminOnly><SimAccountsPage /></SuperAdminOnly>} />
+          <Route path="/sim-accounts/:id" element={<SuperAdminOnly><SimAccountDetailPage /></SuperAdminOnly>} />
+          <Route path="/settlements" element={<SuperAdminOnly><SettlementsPage /></SuperAdminOnly>} />
         </Route>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFoundPage />} />
