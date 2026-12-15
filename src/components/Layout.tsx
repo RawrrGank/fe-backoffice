@@ -1,12 +1,24 @@
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { initials, ROLE_LABEL } from '../lib/format'
+import type { Role } from '../lib/types'
+import type { ReactNode } from 'react'
 
-const NAV = [
+const NAV: { to: string; label: string; roles?: Role[] }[] = [
   { to: '/dashboard', label: 'Ringkasan' },
   { to: '/applications', label: 'Pengajuan Merchant' },
   { to: '/merchants', label: 'Daftar Merchant' },
+  // PRD 3.14 — hanya SUPER_ADMIN (SIM-01, STL-05).
+  { to: '/sim-accounts', label: 'Rekening Simulasi', roles: ['SUPER_ADMIN'] },
+  { to: '/settlements', label: 'Settlement', roles: ['SUPER_ADMIN'] },
 ]
+
+/** Halaman khusus SUPER_ADMIN; peran lain diarahkan ke ringkasan (API juga menolak 403). */
+export function SuperAdminOnly({ children }: { children: ReactNode }) {
+  const { user } = useApp()
+  if (user && user.role !== 'SUPER_ADMIN') return <Navigate to="/dashboard" replace />
+  return <>{children}</>
+}
 
 export function Logo({ big }: { big?: boolean }) {
   return (
@@ -36,7 +48,7 @@ export default function Layout() {
       <aside className="sidebar">
         <Logo />
         <nav>
-          {NAV.map((n) => (
+          {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map((n) => (
             <NavLink key={n.to} to={n.to} className="nav-link">
               {n.label}
             </NavLink>

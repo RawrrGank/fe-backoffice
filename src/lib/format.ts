@@ -1,4 +1,4 @@
-import type { ApplicationStatus, DocumentType, MerchantStatus, ReviewStatus, Role } from './types'
+import type { ApplicationStatus, DocumentType, MerchantStatus, ReviewStatus, Role, SettlementStatus, SimAccountStatus, SimMutationType } from './types'
 
 // Label & format tampilan. Waktu dari backend sudah ISO +07:00; ditampilkan dalam WIB.
 
@@ -55,6 +55,24 @@ export const ROLE_LABEL: Record<Role, string> = {
   CASHIER: 'Kasir',
   VERIFIER: 'Verifikator',
   SUPER_ADMIN: 'Super Admin',
+  NASABAH: 'Nasabah',
+}
+
+export const rupiah = (n: number) => `Rp${Number(n).toLocaleString('id-ID')}`
+
+export const SIM_ACCOUNT_STATUS: Record<SimAccountStatus, { label: string; tone: Tone }> = {
+  ACTIVE: { label: 'Aktif', tone: 'ok' },
+  INACTIVE: { label: 'Nonaktif', tone: 'err' },
+}
+
+export const SIM_MUTATION_LABEL: Record<SimMutationType, string> = {
+  OPENING_BALANCE: 'Saldo awal',
+  SETTLEMENT: 'Settlement',
+}
+
+export const SETTLEMENT_STATUS: Record<SettlementStatus, { label: string; tone: Tone }> = {
+  SUCCESS: { label: 'Berhasil', tone: 'ok' },
+  FAILED: { label: 'Gagal', tone: 'err' },
 }
 
 export const DOCUMENT_LABEL: Record<DocumentType, string> = {
