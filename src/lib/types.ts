@@ -255,3 +255,60 @@ export interface SettlementRunResult {
   skipped: number
   settlementIds: string[]
 }
+
+// ---------------- Outlet merchant (M9, OUT-02/06/08) ----------------
+
+export type OutletStatus = 'ACTIVE' | 'INACTIVE'
+export type OutletChangeType = 'CREATE' | 'UPDATE' | 'CHANGE_ACCOUNT' | 'DEACTIVATE' | 'ACTIVATE'
+
+export interface OutletSettlementAccount {
+  id: string
+  /** Selalu termasking (BC-32/46) */
+  accountNumberMasked: string | null
+  holderName: string
+  status: SimAccountStatus
+}
+
+export interface OutletListItem {
+  id: string
+  code: string
+  name: string
+  displayNameQris: string
+  address: string
+  cityCode: string
+  cityName: string | null
+  nmid: string
+  status: OutletStatus
+  isPrimary: boolean
+  settlementAccount: OutletSettlementAccount | null
+  cashierCount: number
+  createdAt: string
+}
+
+export interface OutletCashier {
+  id: string
+  name: string
+  username: string
+  active: boolean
+  lastLoginAt: string | null
+}
+
+export interface Outlet extends OutletListItem {
+  location: { lat: number | null; lng: number | null }
+  cityQrisLabel: string | null
+  qrString: string | null
+  cashiers: OutletCashier[]
+  version: number
+  updatedAt: string
+}
+
+export interface OutletHistoryItem {
+  id: string
+  changeType: OutletChangeType
+  before: Record<string, unknown> | null
+  after: Record<string, unknown> | null
+  actorName: string | null
+  /** null = perubahan status oleh SUPER_ADMIN dari backoffice (tanpa OTP) */
+  otpVerifiedAt: string | null
+  createdAt: string
+}

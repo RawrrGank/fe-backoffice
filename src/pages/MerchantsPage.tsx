@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Badge, Empty, Loading, Modal, PageHeader, Pagination, TextArea } from '../components/ui'
 import { useApp } from '../context/AppContext'
 import { api, errorMessage } from '../lib/api'
@@ -92,13 +92,18 @@ export default function MerchantsPage() {
                 {list.data.data.map((m) => (
                   <tr key={m.id}>
                     <td className="mono">{m.merchantCode}</td>
-                    <td>{m.businessName}</td>
+                    <td>
+                      <Link to={`/merchants/${m.id}`}>{m.businessName}</Link>
+                    </td>
                     <td>
                       <Badge tone={MERCHANT_STATUS[m.status].tone}>{MERCHANT_STATUS[m.status].label}</Badge>
                     </td>
                     <td>{m.posActive ? 'Aktif' : 'Tidak aktif'}</td>
                     <td className="nowrap">{dateOnly(m.createdAt)}</td>
-                    <td style={{ textAlign: 'right' }}>
+                    <td className="nowrap" style={{ textAlign: 'right' }}>
+                      <Link className="btn btn-outline btn-sm" to={`/merchants/${m.id}`} style={{ marginRight: 8 }}>
+                        Outlet
+                      </Link>
                       <button className={`btn btn-sm ${m.status === 'ACTIVE' ? 'btn-danger' : 'btn-outline'}`} onClick={() => setTarget(m)}>
                         {m.status === 'ACTIVE' ? 'Tangguhkan' : 'Aktifkan'}
                       </button>

@@ -31,7 +31,8 @@ Gaya visual (warna, tipografi, komponen) mengikuti `fe-web` agar seragam.
 | Pengajuan Merchant | Daftar dengan filter status dan tanggal kirim (WIB), paginasi |
 | Detail pengajuan | Data pemilik/usaha/rekening (NIK & rekening termasking), berkas via signed URL 5 menit, linimasa status, persetujuan pemohon |
 | Aksi verifikasi | Klaim, tandai berkas valid/tidak valid, setujui, minta revisi (pilih field + batas hari), tolak |
-| Daftar Merchant | Filter status, tangguhkan dan aktifkan kembali dengan alasan |
+| Daftar Merchant | Filter status, tangguhkan dan aktifkan kembali dengan alasan; tombol **Outlet** membuka profil merchant + daftar outletnya |
+| Outlet merchant (`/merchants/:id`, `/merchants/:id/outlets/:outletId`) | Daftar outlet (kode, NMID, rekening pencairan termasking, kasir, status, filter status), detail outlet (lokasi, rekening, kasir, riwayat perubahan beserta penanda OTP pemilik/admin). **SUPER_ADMIN** bisa menonaktifkan/mengaktifkan outlet tanpa OTP dengan alasan wajib; perubahan data & rekening tetap oleh OWNER via OTP |
 | Nasabah & Rekening Simulasi *(SUPER_ADMIN)* | Satu baris per **nasabah** (nama, username, NIK termasking, HP, jumlah rekening, status login), cari nama/username/nomor rekening/NIK. Tambah nasabah + rekening pertama (SIM-01); NIK yang sudah terdaftar diarahkan ke nasabah tersebut. **Detail nasabah**: ubah data diri (nama & NIK terkunci bila ada rekening yang dipakai outlet), aktif/nonaktif login, reset password, tabel rekening (saldo, status, outlet pemakai) dan tombol **Tambah rekening** (SIM-06). **Detail rekening** (`/sim-accounts/:id`): aktif/nonaktif rekening saja dan mutasi beserta outlet asal |
 | Settlement *(SUPER_ADMIN)* | Daftar settlement per **outlet** (kolom outlet & rekening tujuan termasking; filter status, merchant, lalu outlet) dan tombol **Jalankan settlement sekarang** (per merchant = semua outletnya, atau semua merchant); otomatis 5 kali sehari (08.00, 11.00, 14.00, 17.00, 20.00 WIB) |
 
@@ -46,5 +47,5 @@ src/
   lib/          api.ts (klien + refresh token), format.ts (label & format), types.ts, useAsync.ts
   context/      AppContext.tsx (sesi & toast)
   components/   Layout.tsx, ui.tsx
-  pages/        Login, Dashboard, Applications, ApplicationDetail, Merchants, NasabahList, NasabahDetail, SimAccountDetail, Settlements
+  pages/        Login, Dashboard, Applications, ApplicationDetail, Merchants, MerchantOutlets, OutletDetail, NasabahList, NasabahDetail, SimAccountDetail, Settlements
 ```
