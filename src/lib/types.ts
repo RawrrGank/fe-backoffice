@@ -123,8 +123,63 @@ export type SimAccountStatus = 'ACTIVE' | 'INACTIVE'
 export type SimMutationType = 'OPENING_BALANCE' | 'SETTLEMENT'
 export type SettlementStatus = 'SUCCESS' | 'FAILED'
 
+/** Outlet yang memakai rekening sebagai rekening pencairan (BC-45, M9). */
+export interface SimAccountOutletUsage {
+  merchantName: string
+  outletName: string
+  outletCode: string
+}
+
+/** Ringkasan outlet yang ditempelkan di item lain (settlement, dsb.). */
+export interface OutletRef {
+  id: string
+  code: string
+  name: string
+}
+
+// ---------------- Nasabah multi-rekening (M9, SIM-01..06) ----------------
+
+export interface NasabahListItem {
+  userId: string
+  name: string
+  username: string
+  /** NIK termasking (BC-32) */
+  nik: string | null
+  phone: string | null
+  /** Status login nasabah (SIM-03) */
+  isActive: boolean
+  accountCount: number
+  createdAt: string
+}
+
+export interface NasabahAccountItem {
+  id: string
+  accountNumber: string
+  balance: number
+  status: SimAccountStatus
+  usedBy: SimAccountOutletUsage[]
+  createdAt: string
+}
+
+export interface Nasabah {
+  userId: string
+  /** Sekaligus nama pemegang semua rekeningnya */
+  name: string
+  username: string
+  nik: string | null
+  address: string | null
+  phone: string | null
+  isActive: boolean
+  mustChangePassword: boolean
+  lastLoginAt: string | null
+  accounts: NasabahAccountItem[]
+  createdAt: string
+  updatedAt: string
+}
+
 export interface SimAccountListItem {
   id: string
+  userId: string
   accountNumber: string
   holderName: string
   username: string
@@ -134,6 +189,7 @@ export interface SimAccountListItem {
   balance: number
   status: SimAccountStatus
   merchantName: string | null
+  usedBy: SimAccountOutletUsage[]
   createdAt: string
 }
 
@@ -152,6 +208,7 @@ export interface SimAccount {
   status: SimAccountStatus
   mustChangePassword: boolean
   merchant: { id: string; businessName: string; merchantCode: string | null; status: MerchantStatus } | null
+  usedBy: SimAccountOutletUsage[]
   lastLoginAt: string | null
   createdAt: string
   updatedAt: string
@@ -165,6 +222,9 @@ export interface SimMutation {
   description: string | null
   settlementId: string | null
   merchantName: string | null
+  outletName: string | null
+  periodStart: string | null
+  periodEnd: string | null
   createdAt: string
 }
 
@@ -183,10 +243,13 @@ export interface SettlementListItem {
   accountHolderName: string | null
   failureReason: string | null
   createdAt: string
+  /** Outlet sumber settlement (STL-02, M9); null = data lama sebelum backfill */
+  outlet: OutletRef | null
 }
 
 export interface SettlementRunResult {
   merchantsChecked: number
+  outletsChecked?: number
   succeeded: number
   failed: number
   skipped: number

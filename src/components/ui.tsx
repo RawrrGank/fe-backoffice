@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
 import type { Tone } from '../lib/format'
-import type { PageMeta } from '../lib/types'
+import type { PageMeta, SimAccountOutletUsage } from '../lib/types'
 
 export function Badge({ tone, children }: { tone: Tone; children: ReactNode }) {
   return <span className={`badge badge-${tone}`}>{children}</span>
@@ -105,4 +105,18 @@ export function Pagination({ meta, onPage }: { meta?: PageMeta; onPage: (page: n
 
 export function Loading() {
   return <p className="muted">Memuat...</p>
+}
+
+/** Daftar outlet yang memakai rekening sebagai rekening pencairan (BC-45). */
+export function UsedBy({ usedBy }: { usedBy?: SimAccountOutletUsage[] }) {
+  if (!usedBy?.length) return <span className="muted">Belum dipakai</span>
+  return (
+    <div className="stack" style={{ gap: 4 }}>
+      {usedBy.map((u) => (
+        <span key={u.outletCode}>
+          {u.merchantName} · {u.outletName} <span className="muted mono">({u.outletCode})</span>
+        </span>
+      ))}
+    </div>
+  )
 }

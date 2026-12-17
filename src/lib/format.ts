@@ -116,3 +116,7 @@ export const REVISION_FIELDS: { value: string; label: string; group: string }[] 
 ]
 
 export const revisionFieldLabel = (value: string) => REVISION_FIELDS.find((f) => f.value === value)?.label ?? value
+
+/** Status login nasabah (SIM-03 v2.2) — terpisah dari status tiap rekening. */
+export const NASABAH_LOGIN_STATUS = (isActive: boolean): { label: string; tone: Tone } =>
+  isActive ? { label: 'Login aktif', tone: 'ok' } : { label: 'Login nonaktif', tone: 'err' }

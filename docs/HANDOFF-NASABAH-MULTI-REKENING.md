@@ -1,6 +1,11 @@
 # Handoff — Nasabah dengan banyak rekening & settlement per outlet (PRD v2.2)
 
-> Ditulis 15 Des 2026. **Status: rencana.** Backend merencanakan fitur ini sebagai **M9 backend**
+> **Status (17 Des 2026): diterapkan di fe-backoffice** terhadap backend M9 (`/backoffice/nasabah*`, `PATCH /backoffice/sim-accounts/{id}` = status rekening saja,
+> filter `outletId` settlement). Halaman: `NasabahListPage` (`/nasabah`), `NasabahDetailPage` (`/nasabah/:userId`), `SimAccountDetailPage`
+> (`/sim-accounts/:id`), `SettlementsPage`. `/sim-accounts` dialihkan ke `/nasabah`. Catatan: backoffice belum punya endpoint daftar outlet per
+> merchant, jadi pilihan filter outlet di Settlement diambil dari settlement merchant terpilih.
+>
+> Ditulis 15 Des 2026 (semula rencana). Backend merencanakan fitur ini sebagai **M9 backend**
 > (`be-wondr-merchant/docs/IMPLEMENTATION_PLAN.md`), dan kontrak OpenAPI-nya **belum dirilis**. Setelah kontrak terbit,
 > `be-wondr-merchant/docs/openapi.yaml` menjadi sumber kebenaran. Rujukan PRD: SIM-01 sampai SIM-04, SIM-06, STL-05, BC-45.
 

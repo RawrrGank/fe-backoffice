@@ -32,12 +32,12 @@ Gaya visual (warna, tipografi, komponen) mengikuti `fe-web` agar seragam.
 | Detail pengajuan | Data pemilik/usaha/rekening (NIK & rekening termasking), berkas via signed URL 5 menit, linimasa status, persetujuan pemohon |
 | Aksi verifikasi | Klaim, tandai berkas valid/tidak valid, setujui, minta revisi (pilih field + batas hari), tolak |
 | Daftar Merchant | Filter status, tangguhkan dan aktifkan kembali dengan alasan |
-| Rekening Simulasi *(SUPER_ADMIN)* | Tambah akun & nomor rekening nasabah wondr simulasi beserta **nomor HP terdaftar** (dicocokkan saat calon merchant mendaftar di mobile, ONB-13; nomor rekening otomatis bila kosong, saldo awal opsional), cari, nonaktifkan/aktifkan, ubah nama (selama belum dipakai merchant) & nomor HP, reset password, lihat saldo & mutasi. Nomor rekening ini yang diisi calon merchant saat onboarding (ONB-12) |
-| Settlement *(SUPER_ADMIN)* | Daftar settlement semua merchant (filter status & merchant) dan tombol **Jalankan settlement sekarang** untuk demo; otomatis 5 kali sehari (08.00, 11.00, 14.00, 17.00, 20.00 WIB) per merchant |
+| Nasabah & Rekening Simulasi *(SUPER_ADMIN)* | Satu baris per **nasabah** (nama, username, NIK termasking, HP, jumlah rekening, status login), cari nama/username/nomor rekening/NIK. Tambah nasabah + rekening pertama (SIM-01); NIK yang sudah terdaftar diarahkan ke nasabah tersebut. **Detail nasabah**: ubah data diri (nama & NIK terkunci bila ada rekening yang dipakai outlet), aktif/nonaktif login, reset password, tabel rekening (saldo, status, outlet pemakai) dan tombol **Tambah rekening** (SIM-06). **Detail rekening** (`/sim-accounts/:id`): aktif/nonaktif rekening saja dan mutasi beserta outlet asal |
+| Settlement *(SUPER_ADMIN)* | Daftar settlement per **outlet** (kolom outlet & rekening tujuan termasking; filter status, merchant, lalu outlet) dan tombol **Jalankan settlement sekarang** (per merchant = semua outletnya, atau semua merchant); otomatis 5 kali sehari (08.00, 11.00, 14.00, 17.00, 20.00 WIB) |
 
-**Direncanakan (PRD v2.2, 15 Des 2026):** satu nasabah bisa punya **banyak rekening**. Data diri pindah ke level nasabah, dan detail nasabah mendapat tombol **Tambah rekening** (SIM-06). Rekening dipakai per **outlet** merchant, dan settlement menjadi per outlet (kolom/filter outlet di halaman Settlement). API-nya direncanakan di backend M9 dan belum tersedia. Rencana layar dan endpoint: [`docs/HANDOFF-NASABAH-MULTI-REKENING.md`](docs/HANDOFF-NASABAH-MULTI-REKENING.md).
+Status dua tingkat (SIM-03 v2.2): **login nasabah nonaktif** menolak login dan membuat semua rekeningnya tak terpakai; **rekening nonaktif** hanya memengaruhi rekening itu (settlement outlet yang memakainya dicatat gagal), nasabah tetap bisa login. Rincian: [`docs/HANDOFF-NASABAH-MULTI-REKENING.md`](docs/HANDOFF-NASABAH-MULTI-REKENING.md).
 
-Hanya akun `VERIFIER` dan `SUPER_ADMIN` yang bisa masuk; menu Rekening Simulasi & Settlement hanya tampil (dan hanya diizinkan API) untuk `SUPER_ADMIN`. Token access diperbarui otomatis lewat refresh token.
+Hanya akun `VERIFIER` dan `SUPER_ADMIN` yang bisa masuk; menu Nasabah & Rekening Simulasi serta Settlement hanya tampil (dan hanya diizinkan API) untuk `SUPER_ADMIN`. Token access diperbarui otomatis lewat refresh token.
 
 ## Struktur
 
@@ -46,5 +46,5 @@ src/
   lib/          api.ts (klien + refresh token), format.ts (label & format), types.ts, useAsync.ts
   context/      AppContext.tsx (sesi & toast)
   components/   Layout.tsx, ui.tsx
-  pages/        Login, Dashboard, Applications, ApplicationDetail, Merchants
+  pages/        Login, Dashboard, Applications, ApplicationDetail, Merchants, NasabahList, NasabahDetail, SimAccountDetail, Settlements
 ```

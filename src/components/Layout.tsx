@@ -8,8 +8,8 @@ const NAV: { to: string; label: string; roles?: Role[] }[] = [
   { to: '/dashboard', label: 'Ringkasan' },
   { to: '/applications', label: 'Pengajuan Merchant' },
   { to: '/merchants', label: 'Daftar Merchant' },
-  // PRD 3.14 — hanya SUPER_ADMIN (SIM-01, STL-05).
-  { to: '/sim-accounts', label: 'Rekening Simulasi', roles: ['SUPER_ADMIN'] },
+  // PRD 3.14 / v2.2 — hanya SUPER_ADMIN (SIM-01..06, STL-05).
+  { to: '/nasabah', label: 'Nasabah & Rekening Simulasi', roles: ['SUPER_ADMIN'] },
   { to: '/settlements', label: 'Settlement', roles: ['SUPER_ADMIN'] },
 ]
 
