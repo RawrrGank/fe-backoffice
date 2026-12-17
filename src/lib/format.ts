@@ -1,4 +1,4 @@
-import type { ApplicationStatus, DocumentType, MerchantStatus, ReviewStatus, Role, SettlementStatus, SimAccountStatus, SimMutationType } from './types'
+import type { ApplicationStatus, DocumentType, MerchantStatus, OutletChangeType, OutletStatus, ReviewStatus, Role, SettlementStatus, SimAccountStatus, SimMutationType } from './types'
 
 // Label & format tampilan. Waktu dari backend sudah ISO +07:00; ditampilkan dalam WIB.
 
@@ -116,3 +116,20 @@ export const REVISION_FIELDS: { value: string; label: string; group: string }[] 
 ]
 
 export const revisionFieldLabel = (value: string) => REVISION_FIELDS.find((f) => f.value === value)?.label ?? value
+
+/** Status login nasabah (SIM-03 v2.2) — terpisah dari status tiap rekening. */
+export const NASABAH_LOGIN_STATUS = (isActive: boolean): { label: string; tone: Tone } =>
+  isActive ? { label: 'Login aktif', tone: 'ok' } : { label: 'Login nonaktif', tone: 'err' }
+
+export const OUTLET_STATUS: Record<OutletStatus, { label: string; tone: Tone }> = {
+  ACTIVE: { label: 'Aktif', tone: 'ok' },
+  INACTIVE: { label: 'Nonaktif', tone: 'err' },
+}
+
+export const OUTLET_CHANGE_LABEL: Record<OutletChangeType, string> = {
+  CREATE: 'Outlet dibuat',
+  UPDATE: 'Data diubah',
+  CHANGE_ACCOUNT: 'Ganti rekening',
+  DEACTIVATE: 'Dinonaktifkan',
+  ACTIVATE: 'Diaktifkan',
+}

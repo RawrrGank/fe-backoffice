@@ -5,10 +5,13 @@ import ApplicationDetailPage from './pages/ApplicationDetailPage'
 import ApplicationsPage from './pages/ApplicationsPage'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
+import MerchantOutletsPage from './pages/MerchantOutletsPage'
 import MerchantsPage from './pages/MerchantsPage'
+import NasabahDetailPage from './pages/NasabahDetailPage'
+import NasabahListPage from './pages/NasabahListPage'
+import OutletDetailPage from './pages/OutletDetailPage'
 import SettlementsPage from './pages/SettlementsPage'
 import SimAccountDetailPage from './pages/SimAccountDetailPage'
-import SimAccountsPage from './pages/SimAccountsPage'
 
 function NotFoundPage() {
   return (
@@ -30,7 +33,12 @@ export default function App() {
           <Route path="/applications" element={<ApplicationsPage />} />
           <Route path="/applications/:id" element={<ApplicationDetailPage />} />
           <Route path="/merchants" element={<MerchantsPage />} />
-          <Route path="/sim-accounts" element={<SuperAdminOnly><SimAccountsPage /></SuperAdminOnly>} />
+          <Route path="/merchants/:merchantId" element={<MerchantOutletsPage />} />
+          <Route path="/merchants/:merchantId/outlets/:outletId" element={<OutletDetailPage />} />
+          <Route path="/nasabah" element={<SuperAdminOnly><NasabahListPage /></SuperAdminOnly>} />
+          <Route path="/nasabah/:userId" element={<SuperAdminOnly><NasabahDetailPage /></SuperAdminOnly>} />
+          {/* M9: daftar rekening digantikan daftar nasabah; detail rekening tetap di /sim-accounts/:id. */}
+          <Route path="/sim-accounts" element={<Navigate to="/nasabah" replace />} />
           <Route path="/sim-accounts/:id" element={<SuperAdminOnly><SimAccountDetailPage /></SuperAdminOnly>} />
           <Route path="/settlements" element={<SuperAdminOnly><SettlementsPage /></SuperAdminOnly>} />
         </Route>
